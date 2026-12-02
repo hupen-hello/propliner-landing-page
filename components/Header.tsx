@@ -53,7 +53,7 @@ export function Header() {
               {item.children ? (
                 <div className={openDrop === item.label ? "dropdown is-open" : "dropdown"}>
                   {item.children.map((child) => (
-                    <a key={child.href} href={child.href}>
+                    <a key={child.label} href={child.href}>
                       {child.label}
                     </a>
                   ))}

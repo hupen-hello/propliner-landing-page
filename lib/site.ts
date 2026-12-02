@@ -16,41 +16,38 @@ export type NavLink = {
 };
 
 export const NAV: NavLink[] = [
-  { label: "Home", href: "/" },
+  { label: "Home", href: "#" },
   {
     label: "Noida",
-    href: "#listings",
+    href: "#",
     children: [
-      { label: "Office Space for Rent", href: `${SITE}/office-space-for-rent-in-noida` },
-      {
-        label: "IT / Corporate Parks",
-        href: `${SITE}/office-space-in-it-corporate-business-parks-in-noida`,
-      },
-      { label: "Coworking", href: `${SITE}/coworking-office-space-for-rent-in-noida` },
-      { label: "Industrial Shed", href: `${SITE}/industrial-shed-for-rent-in-noida` },
-      { label: "Factory Space", href: `${SITE}/factory-space-for-rent-in-noida` },
-      { label: "Warehouse", href: `${SITE}/warehouse-space-for-rent-in-noida` },
+      { label: "Office Space for Rent", href: "#" },
+      { label: "IT / Corporate Parks", href: "#" },
+      { label: "Coworking", href: "#" },
+      { label: "Industrial Shed", href: "#" },
+      { label: "Factory Space", href: "#" },
+      { label: "Warehouse", href: "#" },
     ],
   },
   {
     label: "Delhi",
-    href: `${SITE}/delhi`,
+    href: "#",
     children: [
-      { label: "Office Space for Rent", href: `${SITE}/office-space-for-rent-in-delhi` },
-      { label: "IT Parks", href: `${SITE}/office-space-for-rent-in-it-parks-delhi` },
-      { label: "Coworking", href: `${SITE}/co-working-space-for-rent-in-delhi` },
+      { label: "Office Space for Rent", href: "#" },
+      { label: "IT Parks", href: "#" },
+      { label: "Coworking", href: "#" },
     ],
   },
   {
     label: "Gurgaon",
-    href: `${SITE}/gurgaon`,
+    href: "#",
     children: [
-      { label: "Office Space for Rent", href: `${SITE}/office-space-for-rent-in-gurgaon` },
-      { label: "IT Parks", href: `${SITE}/office-space-for-rent-in-it-parks-gurgaon` },
-      { label: "Coworking", href: `${SITE}/co-working-space-for-rent-in-gurgaon` },
+      { label: "Office Space for Rent", href: "#" },
+      { label: "IT Parks", href: "#" },
+      { label: "Coworking", href: "#" },
     ],
   },
-  { label: "Greater Noida", href: `${SITE}/greater-noida` },
+  { label: "Greater Noida", href: "#" },
 ];
 
 export const FOOTER_COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
