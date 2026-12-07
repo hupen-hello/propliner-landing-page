@@ -127,7 +127,7 @@ function factsOf(property: RawProperty, amenities: Map<string, string>) {
   const names = (property.amenities || [])
     .map((id) => amenities.get(id) || "")
     .filter(Boolean);
-  const facts: ListingFact[] = [
+  const facts: (ListingFact | null)[] = [
     property.size?.trim() ? { label: property.size.trim(), icon: "area" } : null,
     furnishLabel(property.furnishing)
       ? { label: furnishLabel(property.furnishing), icon: "furnish" }
