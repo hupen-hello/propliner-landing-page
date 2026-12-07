@@ -29,7 +29,7 @@ export default async function Home() {
     <EnquiryProvider>
       <Header />
       <main>
-        <Hero slides={data.heroSlides} areaFrom={data.areaFrom} />
+        <Hero slides={data.heroSlides} />
 
         <section className="listings" id="listings">
           <div className="container">

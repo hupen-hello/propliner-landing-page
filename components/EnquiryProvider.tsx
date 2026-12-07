@@ -9,7 +9,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { EMAIL, PHONE_DISPLAY } from "@/lib/site";
+import { PHONE_DISPLAY } from "@/lib/site";
 
 type EnquiryContextValue = {
   openEnquiry: (propertyName?: string) => void;
@@ -57,6 +57,7 @@ export function LeadForm({
   tone,
   layout = "stack",
   showMessage = false,
+  dialCode = false,
 }: {
   id: string;
   emailRequired?: boolean;
@@ -65,12 +66,15 @@ export function LeadForm({
   tone: "light" | "dark";
   layout?: "inline" | "stack";
   showMessage?: boolean;
+  dialCode?: boolean;
 }) {
   const [fields, setFields] = useState<Fields>(emptyFields);
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Partial<Fields>>({});
   const [sent, setSent] = useState(false);
   const visibleEmailLabel = emailRequired ? "Email *" : emailLabel;
+  const namePlaceholder = dialCode ? "Name *" : "Enter your name";
+  const mobilePlaceholder = dialCode ? "Mobile *" : "Mobile Number";
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,7 +99,7 @@ export function LeadForm({
         <span className="sr-only">Name</span>
         <input
           name={`${id}-name`}
-          placeholder="Enter your name"
+          placeholder={namePlaceholder}
           value={fields.name}
           onChange={(event) => setFields({ ...fields, name: event.target.value })}
           aria-invalid={Boolean(errors.name)}
@@ -105,15 +109,30 @@ export function LeadForm({
       </label>
       <label className="field">
         <span className="sr-only">Mobile number</span>
-        <input
-          name={`${id}-mobile`}
-          placeholder="Mobile Number"
-          inputMode="tel"
-          value={fields.mobile}
-          onChange={(event) => setFields({ ...fields, mobile: event.target.value })}
-          aria-invalid={Boolean(errors.mobile)}
-          required
-        />
+        {dialCode ? (
+          <span className="phone-field">
+            <span className="phone-prefix">+91</span>
+            <input
+              name={`${id}-mobile`}
+              placeholder={mobilePlaceholder}
+              inputMode="tel"
+              value={fields.mobile}
+              onChange={(event) => setFields({ ...fields, mobile: event.target.value })}
+              aria-invalid={Boolean(errors.mobile)}
+              required
+            />
+          </span>
+        ) : (
+          <input
+            name={`${id}-mobile`}
+            placeholder={mobilePlaceholder}
+            inputMode="tel"
+            value={fields.mobile}
+            onChange={(event) => setFields({ ...fields, mobile: event.target.value })}
+            aria-invalid={Boolean(errors.mobile)}
+            required
+          />
+        )}
         {errors.mobile ? <small>{errors.mobile}</small> : null}
       </label>
       <label className="field">
@@ -149,12 +168,10 @@ export function LeadForm({
 
 export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [propertyName, setPropertyName] = useState<string | null>(null);
 
   const value = useMemo<EnquiryContextValue>(
     () => ({
-      openEnquiry: (name?: string) => {
-        setPropertyName(name || null);
+      openEnquiry: () => {
         setOpen(true);
       },
     }),
@@ -192,17 +209,8 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
             <h2 id="enquiry-title">Enquire Now</h2>
             <p>
               Fill in your details and our <strong>property expert</strong> will get back to you shortly.
-              {propertyName ? (
-                <>
-                  {" "}
-                  Enquiry for <strong>{propertyName}</strong>.
-                </>
-              ) : null}
             </p>
-            <LeadForm id="modal" emailRequired submitLabel="Send Query" tone="light" />
-            <p className="modal-mail">
-              Or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            </p>
+            <LeadForm id="modal" emailRequired submitLabel="Send Query" tone="light" dialCode />
           </div>
         </div>
       ) : null}

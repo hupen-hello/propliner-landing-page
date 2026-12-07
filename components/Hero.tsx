@@ -6,10 +6,8 @@ import { LeadForm } from "./EnquiryProvider";
 
 export function Hero({
   slides,
-  areaFrom,
 }: {
   slides: ListingImage[];
-  areaFrom: string | null;
 }) {
   const [index, setIndex] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -78,7 +76,7 @@ export function Hero({
             </span>
             <span>
               <strong>Commercial Office</strong>
-              <small>{areaFrom ? `Area starts from ${areaFrom} Sq.Ft` : "Noida office inventory"}</small>
+              <small>Area starts from 2,000 Sq.Ft</small>
             </span>
           </div>
         </div>

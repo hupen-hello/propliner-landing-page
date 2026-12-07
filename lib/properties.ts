@@ -6,6 +6,29 @@ export type ListingImage = {
   alt: string;
 };
 
+export type FactIcon =
+  | "area"
+  | "furnish"
+  | "cert"
+  | "floors"
+  | "plate"
+  | "parking"
+  | "metro"
+  | "tenants"
+  | "address"
+  | "meeting"
+  | "conference"
+  | "cabin"
+  | "workstations"
+  | "washroom"
+  | "reception"
+  | "maintenance";
+
+export type ListingFact = {
+  label: string;
+  icon: FactIcon;
+};
+
 export type Listing = {
   id: string;
   name: string;
@@ -15,7 +38,7 @@ export type Listing = {
   priceNote: string;
   tag: string;
   images: ListingImage[];
-  facts: string[];
+  facts: ListingFact[];
   href: string;
 };
 
@@ -59,7 +82,18 @@ type RawProperty = {
   };
   inventory?: { area?: string; condition?: string }[];
   galleryImages?: { image?: string; alt?: string }[];
+  amenities?: string[];
 };
+
+const AMENITY_OPTIONS: { test: RegExp; label: string; icon: FactIcon }[] = [
+  { test: /meeting\s*room/i, label: "Meeting Rooms", icon: "meeting" },
+  { test: /conference/i, label: "Conference", icon: "conference" },
+  { test: /\bcabin\b/i, label: "Cabin", icon: "cabin" },
+  { test: /workstation/i, label: "Workstations", icon: "workstations" },
+  { test: /washroom|rest\s*room/i, label: "Washroom", icon: "washroom" },
+  { test: /reception|waiting|lounge/i, label: "Reception with waiting area", icon: "reception" },
+  { test: /maintenance/i, label: "Maintenance", icon: "maintenance" },
+];
 
 const OFFICE_TYPES = new Set(["Office Space", "IT/Corporate Parks"]);
 
@@ -87,24 +121,38 @@ function priceOf(property: RawProperty) {
   return { price: "On Request", note: "Call for quote" };
 }
 
-function factsOf(property: RawProperty) {
+function factsOf(property: RawProperty, amenities: Map<string, string>) {
   const glance = property.atGlance || {};
-  const unit = (property.inventory || []).find((item) => item.area || item.condition);
   const tenants = property.tenants?.trim();
-  const facts = [
-    property.size?.trim(),
-    furnishLabel(property.furnishing),
-    property.certification?.trim() || property.propertyType?.title,
-    glance.floors ? `Floors: ${glance.floors}` : "",
-    glance.typicalFloorPlate ? `Floor plate: ${glance.typicalFloorPlate}` : "",
-    glance.parkingRatio ? `Parking: ${glance.parkingRatio}` : "",
-    glance.nearestMetro ? `Metro: ${glance.nearestMetro}` : "",
-    tenants ? `Tenants: ${tenants}` : "",
-    property.address?.trim() ? `Address: ${property.address.trim()}` : "",
-    unit?.area ? `Unit area: ${unit.area}` : "",
-    unit?.condition ? `Terms: ${unit.condition}` : "",
+  const names = (property.amenities || [])
+    .map((id) => amenities.get(id) || "")
+    .filter(Boolean);
+  const facts: ListingFact[] = [
+    property.size?.trim() ? { label: property.size.trim(), icon: "area" } : null,
+    furnishLabel(property.furnishing)
+      ? { label: furnishLabel(property.furnishing), icon: "furnish" }
+      : null,
+    property.certification?.trim() || property.propertyType?.title
+      ? {
+          label: property.certification?.trim() || property.propertyType?.title || "",
+          icon: "cert",
+        }
+      : null,
+    glance.floors ? { label: `Floors: ${glance.floors}`, icon: "floors" } : null,
+    glance.typicalFloorPlate
+      ? { label: `Floor plate: ${glance.typicalFloorPlate}`, icon: "plate" }
+      : null,
+    glance.parkingRatio ? { label: `Parking: ${glance.parkingRatio}`, icon: "parking" } : null,
+    glance.nearestMetro ? { label: `Near Metro: ${glance.nearestMetro}`, icon: "metro" } : null,
+    ...AMENITY_OPTIONS.filter((option) => names.some((name) => option.test.test(name))).map(
+      (option) => ({ label: option.label, icon: option.icon }),
+    ),
+    tenants ? { label: `Tenants: ${tenants}`, icon: "tenants" } : null,
+    property.address?.trim()
+      ? { label: `Address: ${property.address.trim()}`, icon: "address" }
+      : null,
   ];
-  return facts.filter((fact): fact is string => Boolean(fact));
+  return facts.filter((fact): fact is ListingFact => Boolean(fact));
 }
 
 function imagesOf(property: RawProperty): ListingImage[] {
@@ -121,7 +169,7 @@ function imagesOf(property: RawProperty): ListingImage[] {
   return images.slice(0, 4);
 }
 
-function toListing(property: RawProperty): Listing | null {
+function toListing(property: RawProperty, amenities: Map<string, string>): Listing | null {
   if (!property.name || !property.slug || !property.image) return null;
   const { price, note } = priceOf(property);
   const furnish = furnishLabel(property.furnishing);
@@ -141,9 +189,27 @@ function toListing(property: RawProperty): Listing | null {
     priceNote: note,
     tag,
     images: imagesOf(property),
-    facts: factsOf(property).slice(0, 9),
+    facts: factsOf(property, amenities),
     href: `${SITE}/${property.slug}`,
   };
+}
+
+async function loadAmenities() {
+  const map = new Map<string, string>();
+  try {
+    const response = await fetch(`${SITE}/api/amenities`);
+    if (!response.ok) return map;
+    const payload = (await response.json()) as {
+      data?: { _id?: string; name?: string; status?: string }[];
+    };
+    for (const item of payload.data || []) {
+      if (!item._id || !item.name || item.status === "Inactive") continue;
+      map.set(item._id, item.name);
+    }
+  } catch {
+    return map;
+  }
+  return map;
 }
 
 function cityOf(property: RawProperty) {
@@ -173,7 +239,10 @@ export async function getLandingData(): Promise<LandingData> {
   };
 
   try {
-    const response = await fetch(`${SITE}/api/properties`);
+    const [response, amenities] = await Promise.all([
+      fetch(`${SITE}/api/properties`),
+      loadAmenities(),
+    ]);
     if (!response.ok) return empty;
     const payload = (await response.json()) as { data?: RawProperty[] };
     const all = (payload.data || []).filter((property) => property.status === "Active");
@@ -185,7 +254,7 @@ export async function getLandingData(): Promise<LandingData> {
       .sort((a, b) => (a.pageOrder || 999) - (b.pageOrder || 999));
 
     const listings = noidaOffices
-      .map(toListing)
+      .map((property) => toListing(property, amenities))
       .filter((listing): listing is Listing => Boolean(listing))
       .slice(0, 18);
 

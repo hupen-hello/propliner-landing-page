@@ -442,8 +442,34 @@ p {
 }
 
 .field input:focus,
-.field textarea:focus {
+.field textarea:focus,
+.phone-field:focus-within {
   border-color: var(--brass);
+}
+
+.phone-field {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: #f3f4f6;
+}
+
+.phone-prefix {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  border-right: 1px solid #e5e7eb;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.phone-field input {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .field small {
@@ -659,6 +685,7 @@ p {
   flex-shrink: 0;
   color: #111;
   font-size: 13px;
+  font-weight: 700;
 }
 
 .card-location svg,
@@ -697,6 +724,18 @@ p {
   font-weight: 600;
 }
 
+.price-option {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fef2f2;
+  color: var(--brass);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .fact-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -709,9 +748,20 @@ p {
 }
 
 .fact-row li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   color: #24312d;
   font-size: 12px;
   line-height: 1.35;
+}
+
+.fact-icon {
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  flex: 0 0 15px;
+  color: var(--brass);
 }
 
 .card-name {
@@ -722,7 +772,7 @@ p {
 .card-actions {
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
-  gap: 8px;
+  gap: 18px;
   margin-top: auto;
 }
 
@@ -1079,6 +1129,10 @@ p {
 
 .modal-card .lead-form {
   flex-direction: column;
+}
+
+.modal-card .btn {
+  width: 100%;
 }
 
 .modal-close {
