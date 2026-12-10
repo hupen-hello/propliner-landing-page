@@ -9,12 +9,8 @@ import { getLandingData } from "@/lib/properties";
 import {
   ADDRESS,
   EMAIL,
-  FOOTER_COLUMNS,
   PHONE_DISPLAY,
   PHONE_DISPLAY_2,
-  PHONE_TEL,
-  PHONE_TEL_2,
-  SITE,
   WHATSAPP,
 } from "@/lib/site";
 
@@ -127,41 +123,12 @@ export default async function Home() {
       <footer className="site-footer">
         <Reveal className="footer-band" style={{ background: "#111827" }}>
           <div className="container">
-            <a className="check-more" href={`${SITE}/hot-links`}>
-              Check more
-            </a>
             <h2>Properties in Delhi NCR</h2>
             <p>
               Propliners Realty is a consultancy firm for commercial and industrial real estate across Noida, Greater
               Noida, Gurgaon and Delhi. The desk helps occupiers shortlist office space, IT parks, coworking and
-              industrial property. Office: {ADDRESS}. Call{" "}
-              <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a> or{" "}
-              <a href={`tel:${PHONE_TEL_2}`}>{PHONE_DISPLAY_2}</a>, or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+              industrial property. Office: {ADDRESS}. Call {PHONE_DISPLAY} or {PHONE_DISPLAY_2}, or write to {EMAIL}.
             </p>
-            <div className="footer-pills">
-              <a href={`${SITE}/term-condition`}>
-                Terms of Service <span aria-hidden="true">→</span>
-              </a>
-              <a href={`${SITE}/policy`}>
-                Privacy Policy <span aria-hidden="true">→</span>
-              </a>
-            </div>
-          </div>
-        </Reveal>
-        <Reveal className="footer-cities" delay={80}>
-          <div className="container city-grid">
-            {FOOTER_COLUMNS.map((column) => (
-              <div key={column.title}>
-                <h3>{column.title}</h3>
-                <ul>
-                  {column.links.map((link) => (
-                    <li key={link.href}>
-                      <a href={link.href}>{link.label}</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
           </div>
         </Reveal>
         <div className="footer-bottom">

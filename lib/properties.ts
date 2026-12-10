@@ -155,10 +155,19 @@ function factsOf(property: RawProperty, amenities: Map<string, string>) {
   return facts.filter((fact): fact is ListingFact => Boolean(fact));
 }
 
+function imageUrl(src?: string) {
+  if (!src) return "";
+  if (src.startsWith("https://")) return src;
+  if (src.startsWith("//")) return `https:${src}`;
+  if (src.startsWith("/")) return `${SITE}${src}`;
+  return "";
+}
+
 function imagesOf(property: RawProperty): ListingImage[] {
   const images: ListingImage[] = [];
-  const push = (src?: string, alt?: string) => {
-    if (!src || !src.startsWith("https://")) return;
+  const push = (raw?: string, alt?: string) => {
+    const src = imageUrl(raw);
+    if (!src) return;
     if (images.some((image) => image.src === src)) return;
     images.push({ src, alt: alt || property.name || "Office space" });
   };
